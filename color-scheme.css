@@ -1,0 +1,22 @@
+:root {
+    --bg: #0f0f13;
+    --surface: #17171f;
+    --surface-2: #1e1e2a;
+    --border: #2a2a3a;
+    --accent: #e8c547;
+    --accent-dim: rgba(232,197,71,0.12);
+    --accent-glow: rgba(232,197,71,0.25);
+    --text: #f0f0f5;
+    --text-muted: #7a7a9a;
+    --text-dim: #4a4a6a;
+    --red: #e85547;
+    --green: #47e8a0;
+    --blue: #4790e8;
+    --radius: 10px;
+    --sidebar-w: 230px;
+
+    --grade-5: #47e8a0;
+    --grade-4: #4790e8;
+    --grade-3: #e8c547;
+    --grade-2: #e85547;
+}

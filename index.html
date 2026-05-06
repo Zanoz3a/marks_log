@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+    <html lang="ru">
+    <head>
+        <meta charset="UTF-8">
+        <title>Журнал оценок</title>
+        <link rel="stylesheet" href="styles.css" />
+        <link rel="stylesheet" href="color-scheme.css" />
+        <link rel="stylesheet" href="defaults.css" />
+        <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet" />
+        <script src="./chart.umd.min.js"></script>
+        <script src="./xlsx.full.min.js"></script>
+        <meta name="author" content="Антон">
+    </head>
+    <body>
+    <div class="app-shell">
+
+        <!-- Сайдбар -->
+        <nav class="sidebar">
+            <div class="sidebar-logo">
+                <!-- Фото сгенерировано Gemini AI -->
+                <img
+                        src="./public/logo.png"
+                        alt="лого сайта прмяо здесь"
+                        class="logo-icon"
+                >
+                <span class="logo-text">Журнал<br><b>Оценок</b></span>
+            </div>
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <button class="nav-item-button active" data-tab="upload">
+                        <span class="nav-icon">↑</span>
+                        <span class="nav-label">Загрузка файла</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-item-button" data-tab="editor">
+                        <span class="nav-icon">✎</span>
+                        <span class="nav-label">Редактор журнала</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-item-button" data-tab="stats-table">
+                        <span class="nav-icon">≡</span>
+                        <span class="nav-label">Статистика (таблица)</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-item-button" data-tab="stats-chart">
+                        <span class="nav-icon">◎</span>
+                        <span class="nav-label">Статистика (графики)</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-item-button" data-tab="help">
+                        <span class="nav-icon">?</span>
+                        <span class="nav-label">Помощь</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-item-button" data-tab="about">
+                        <span class="nav-icon">◉</span>
+                        <span class="nav-label">О программе</span>
+                    </button>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Бади -->
+        <main class="main-content">
+
+            <!-- Загрузка -->
+            <section class="tab-panel active" id="tab-upload">
+                <div class="panel-header">
+                    <h1 class="panel-title">Загрузка файла</h1>
+                    <p class="panel-subtitle">Импорт данных оценок из файла</p>
+                </div>
+
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-inner">
+                        <div class="upload-icon">↑</div>
+                        <p class="upload-text">Перетащите файл сюда или</p>
+                        <button class="btn btn-primary upload-btn" onclick="document.getElementById('fileInput').click()">
+                            Выбрать файл
+                        </button>
+                        <input type="file" id="fileInput" accept=".csv,.txt,.xlsx" hidden />
+                        <p class="upload-formats">Поддерживаемые форматы: .csv · .txt · .xlsx</p>
+                    </div>
+                </div>
+
+                <div class="table-wrapper" id="uploadTableWrapper" style="display:none">
+                    <table class="data-table" id="uploadTable">
+                        <thead id="uploadThead"></thead>
+                        <tbody id="uploadTbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Редактирование -->
+            <section class="tab-panel" id="tab-editor">
+                <div class="panel-header">
+                    <h1 class="panel-title">Редактор журнала</h1>
+                    <p class="panel-subtitle">Создание, просмотр и редактирование записей</p>
+                </div>
+
+                <div class="editor-layout">
+                    <div class="editor-form card">
+                        <h2 class="card-title" id="formTitle">Добавить ученика</h2>
+                        <input type="hidden" id="editIndex" value="-1" />
+
+                        <div class="form-grid">
+                            <div class="form-field full-width">
+                                <label for="fName">ФИО ученика</label>
+                                <input type="text" id="fName" placeholder="Фамилия Имя Отчество" />
+                            </div>
+                            <div class="form-field">
+                                <label for="fClass">Класс</label>
+                                <input type="text" id="fClass" placeholder="9а" />
+                            </div>
+                            <div class="form-field">
+                                <label for="fInformatics">Информатика</label>
+                                <input type="number" id="fInformatics" min="2" max="5" placeholder="2–5" />
+                            </div>
+                            <div class="form-field">
+                                <label for="fPhysics">Физика</label>
+                                <input type="number" id="fPhysics" min="2" max="5" placeholder="2–5" />
+                            </div>
+                            <div class="form-field">
+                                <label for="fMath">Математика</label>
+                                <input type="number" id="fMath" min="2" max="5" placeholder="2–5" />
+                            </div>
+                            <div class="form-field">
+                                <label for="fLiterature">Литература</label>
+                                <input type="number" id="fLiterature" min="2" max="5" placeholder="2–5" />
+                            </div>
+                            <div class="form-field">
+                                <label for="fMusic">Музыка</label>
+                                <input type="number" id="fMusic" min="2" max="5" placeholder="2–5" />
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn btn-primary" onclick="saveRecord()">Сохранить</button>
+                            <button class="btn btn-ghost" onclick="cancelEdit()">Отмена</button>
+                        </div>
+                    </div>
+
+                    <div class="editor-table-wrapper card">
+                        <div class="table-toolbar">
+                            <input type="text" class="search-input" id="editorSearch" placeholder="🔍  Поиск по ФИО или классу…" oninput="renderEditorTable()" />
+                        </div>
+                        <div class="table-scroll">
+                            <table class="data-table" id="editorTable">
+                                <thead>
+                                    <tr>
+                                        <th>ФИО</th>
+                                        <th>Класс</th>
+                                        <th>Инф.</th>
+                                        <th>Физ.</th>
+                                        <th>Мат.</th>
+                                        <th>Лит.</th>
+                                        <th>Муз.</th>
+                                        <th>Действия</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="editorTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Стата -->
+
+            <!-- Таблица -->
+            <section class="tab-panel" id="tab-stats-table">
+                <div class="panel-header">
+                    <h1 class="panel-title">Статистика — таблица</h1>
+                    <p class="panel-subtitle">Средние оценки, медианы и распределение по классам и предметам</p>
+                </div>
+                <div id="statsTableContent">
+                    <p class="empty-state">Загрузите данные, чтобы увидеть статистику</p>
+                </div>
+            </section>
+
+            <!-- Дэшборды -->
+            <section class="tab-panel" id="tab-stats-chart">
+                <div class="panel-header">
+                    <h1 class="panel-title">Статистика — графики</h1>
+                    <p class="panel-subtitle">Успеваемость по классам и предметам на графиках</p>
+                </div>
+                <div class="chart-controls card">
+                    <label for="chartSubjectSelect">Предмет:</label>
+                    <select id="chartSubjectSelect" onchange="renderCharts()">
+                        <option value="informatics">Информатика</option>
+                        <option value="physics">Физика</option>
+                        <option value="mathemathics">Математика</option>
+                        <!-- Здесь ошибка ^^^^^ в слове, лишняя буква, без нее не работает  -->
+                        <option value="literature">Литература</option>
+                        <option value="music">Музыка</option>
+                    </select>
+                </div>
+
+                <div class="charts-grid" id="chartsGrid">
+                    <div class="chart-card card">
+                        <h3>Средняя оценка по классам</h3>
+                        <canvas id="chartAvg"></canvas>
+                    </div>
+                    <div class="chart-card card">
+                        <h3>Распределение оценок (все классы)</h3>
+                        <canvas id="chartDist"></canvas>
+                    </div>
+                    <div class="chart-card card">
+                        <h3>Средняя оценка по предметам</h3>
+                        <canvas id="chartSubjects"></canvas>
+                    </div>
+                    <div class="chart-card card">
+                        <h3>Медиана по классам</h3>
+                        <canvas id="chartMedian"></canvas>
+                    </div>
+                </div>
+
+                <div id="chartsEmpty" class="empty-state">Загрузите данные, чтобы увидеть графики</div>
+            </section>
+
+            <!-- Помощь -->
+            <section class="tab-panel" id="tab-help">
+                <div class="panel-header">
+                    <h1 class="panel-title">Помощь</h1>
+                    <p class="panel-subtitle">Описание разделов приложения, подсказки к использованию</p>
+                </div>
+
+                <div class="help-grid">
+                    <div class="help-card card">
+                        <div class="help-icon">↑</div>
+                        <h3>Загрузка файла</h3>
+                        <p>Позволяет импортировать данные об оценках из файлов в форматах
+                            <b>.csv</b>, <b>.txt</b> и <b>.xlsx</b>.
+                            Перетащите файл в зону загрузки или нажмите кнопку «Выбрать файл».
+                            После загрузки данные отображаются в таблице предпросмотра
+                            и автоматически становятся доступны в других разделах.</p>
+                        <p class="help-note">Формат CSV: столбцы разделены точкой с запятой (;).
+                            Первая строка — заголовки: name, class, и названия предметов.</p>
+                    </div>
+
+                    <div class="help-card card">
+                        <div class="help-icon">✎</div>
+                        <h3>Редактор журнала</h3>
+                        <p>Раздел для ручного ведения журнала. Здесь можно:</p>
+                        <ul>
+                            <li>Добавлять новых учеников — ввести данные в форму слева</li>
+                            <li>Редактировать запись — нажать кнопку <b>✎</b> в строке ученика</li>
+                            <li>Удалять запись — нажмать кнопку <b>✕</b> справа от кнопки <b>✎</b></li>
+                            <li>Искать учеников по ФИО или классу через строку поиска</li>
+                            <li>Экспортировать журнал в CSV-файл кнопкой «Экспорт CSV»</li>
+                        </ul>
+                    </div>
+
+                    <div class="help-card card">
+                        <div class="help-icon">≡</div>
+                        <h3>Статистика (таблица)</h3>
+                        <p>Автоматически рассчитывает и отображает статистику по загруженным данным:</p>
+                        <ul>
+                            <li>Для каждого класса по каждому предмету определяется:
+                                средняя оценка, медиана, количество и процент учеников по каждой оценке (2–5)</li>
+                            <li>Формируется суммарная статистика по всем классам для каждого предмета</li>
+                        </ul>
+                    </div>
+
+                    <div class="help-card card">
+                        <div class="help-icon">◎</div>
+                        <h3>Статистика (графики)</h3>
+                        <p>Визуализирует статистику из таблиц в виде диаграмм:</p>
+                        <ul>
+                            <li><b>Средняя оценка по классам</b> — столбчатая диаграмма для выбранного предмета</li>
+                            <li><b>Распределение оценок</b> — круговая диаграмма</li>
+                            <li><b>Средняя по всем предметам</b> — сравнение предметов</li>
+                            <li><b>Медиана по классам</b> — линейный график</li>
+                        </ul>
+                        <p>Чтобы получить информацию по предмету нужно выбрать его в выпадающем меню</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- О программе -->
+            <section class="tab-panel" id="tab-about">
+                <div class="panel-header">
+                    <h1 class="panel-title">О программе</h1>
+                    <p class="panel-subtitle">Информация о разработчике и приложении</p>
+                </div>
+
+                <div class="about-layout">
+                    <div class="about-card card">
+                        <div class="about-photo-wrapper">
+                            <img
+                                    src="./public/avatar.png"
+                                    alt="тут должен быть мой аниме-портрет"
+                                    class="about-photo"
+                            >
+                        </div>
+                        <div class="about-info">
+                            <h2 class="about-name">Смирнов Антон Андреевич</h2>
+                            <p class="about-group">Группа: БС-302, 3 курс</p>
+                            <div class="about-contacts">
+                                <div class="contact-row">
+                                    <span class="contact-label">Email</span>
+                                    <span class="contact-value">mixailll827@gmail.com</span>
+                                </div>
+                                <div class="contact-row">
+                                    <span class="contact-label">Телефон</span>
+                                    <span class="contact-value">+7 (923) 780-55-55</span>
+                                </div>
+                                <div class="contact-row">
+                                    <span class="contact-label">Github</span>
+                                    <span class="contact-value">github.com/Zanoz3a</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="about-app card">
+                        <h3>О приложении</h3>
+                        <p>Журнал оценок — веб-приложение для управления школьной успеваемостью.
+                            Позволяет загружать, редактировать и анализировать оценки учеников
+                            через удобный интерфейс.</p>
+                        <div class="app-meta">
+                            <div class="meta-row"><span>Версия</span><span>1.0.0</span></div>
+                            <div class="meta-row"><span>Технологии</span><span>HTML · CSS · JavaScript · Chart.js</span></div>
+                            <div class="meta-row"><span>Год разработки</span><span>2026</span></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="main.js"></script>
+    </body>
+</html>
