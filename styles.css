@@ -740,6 +740,7 @@ input[type="number"]::-webkit-outer-spin-button {
     justify-content: space-between;
     align-items: center;
     padding: 10px 14px;
+    gap: 16px;
     background-color: var(--surface-2);
     border-radius: 7px;
     font-size: 13px;
